@@ -22,14 +22,14 @@ public class PokemonController {
     private final PokemonService pokemonService;
 
     @PostMapping
-    @Operation(summary = "Crear un nuevo pokémon", description = "Crea un pokémon en la base de datos. Se puede asociar opcionalmente a un entrenador indicando su ID.")
+    @Operation(summary = "Crear un nuevo pokémon", description = "Crea un pokémon en la base de datos. Se asocia a un tipo de pokémon por su UUID, y se puede asociar opcionalmente a un entrenador indicando su UUID.")
     public ResponseEntity<PokemonResponseDTO> crearPokemon(@RequestBody @Valid PokemonRequestDTO pokemonRequest) {
         PokemonResponseDTO response = pokemonService.crearPokemon(pokemonRequest);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     @GetMapping("/{tipo}")
-    @Operation(summary = "Obtener pokémons por tipo", description = "Obtiene una lista de pokémons filtrados por su tipo de forma case-insensitive.")
+    @Operation(summary = "Obtener pokémons por tipo", description = "Obtiene una lista de pokémons filtrados por la descripción de su tipo de forma case-insensitive.")
     public ResponseEntity<List<PokemonResponseDTO>> obtenerPokemonsPorTipo(@PathVariable("tipo") String tipo) {
         List<PokemonResponseDTO> response = pokemonService.obtenerPokemonsPorTipo(tipo);
         return ResponseEntity.ok(response);

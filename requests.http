@@ -1,13 +1,36 @@
 ### Variables globales
 @host = http://localhost:8080
 
-### 1. Registrar un nuevo Entrenador (Para pruebas y seeding)
+### 1. Crear un Pueblo (Seeding / Requisito para entrenador)
+# @name crearPueblo
+POST {{host}}/pueblos
+    ?nombre=Pueblo Paleta
+
+### 2. Obtener todos los pueblos
+GET {{host}}/pueblos
+
+### 3. Crear un Tipo de Pokémon (Seeding / Requisito para pokémon)
+# @name crearTipoPokemon
+POST {{host}}/tipos-pokemon
+    ?descripcion=Fuego
+
+### 4. Obtener todos los tipos de pokémon
+GET {{host}}/tipos-pokemon
+
+### 5. Registrar un nuevo Entrenador (Asociado a un pueblo)
+# Reemplaza puebloUuid con el UUID real devuelto en el paso 1
+@puebloUuid = 7f8d6728-6627-4632-a5f1-1e9bf4349bf2
+
 POST {{host}}/entrenador/registro
-    ?nombre=Ash Ketchum
+    ?nombre=Ash
+    &apellido=Ketchum
     &email=ash.ketchum@kanto.com
     &password=pika123
+    &fechaNacimiento=1997-04-01
+    &fechaVinculacion=2026-06-19
+    &puebloUuid={{puebloUuid}}
 
-### 2. Login de Entrenador (Credenciales correctas)
+### 6. Login de Entrenador (Credenciales correctas)
 POST {{host}}/entrenador/login
 Content-Type: application/json
 
@@ -16,7 +39,7 @@ Content-Type: application/json
   "password": "pika123"
 }
 
-### 3. Login de Entrenador (Credenciales incorrectas - Retorna 401)
+### 7. Login de Entrenador (Credenciales incorrectas - Retorna 401)
 POST {{host}}/entrenador/login
 Content-Type: application/json
 
@@ -25,51 +48,33 @@ Content-Type: application/json
   "password": "password_incorrecta"
 }
 
-### 4. Crear un Pokémon (Sin entrenador asignado)
+### 8. Crear un Pokémon (Sin entrenador asignado, asociado al Tipo de Pokémon)
+# Reemplaza tipoPokemonUuid con el UUID real devuelto en el paso 3
+@tipoPokemonUuid = c8e86095-ee23-4552-b883-9b2f67232240
+
 POST {{host}}/pokemons
 Content-Type: application/json
 
 {
   "nombre": "Charmander",
-  "tipo": "Fuego",
-  "nivel": 5
+  "descripcion": "Un pokémon tipo fuego muy amigable pero con una flama ardiente en su cola.",
+  "tipoPokemonUuid": "{{tipoPokemonUuid}}",
+  "fechaDescubrimiento": "2026-06-19",
+  "generacion": 1
 }
 
-### 5. Crear otro Pokémon (Sin entrenador asignado)
-POST {{host}}/pokemons
-Content-Type: application/json
+### 9. Obtener todos los Pokémon por tipo (Case-insensitive)
+GET {{host}}/pokemons/Fuego
 
-{
-  "nombre": "Squirtle",
-  "tipo": "Agua",
-  "nivel": 6
-}
+### 10. Asignar Pokémon a un Entrenador (Captura)
+# Reemplaza el primer UUID con el del Entrenador creado (paso 5), y el segundo con el del Pokémon creado (paso 8)
+@entrenadorUuid = a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d
+@pokemonUuid = d4c3b2a1-f6e5-8b7a-0d9c-2f1e4a3b5c6d
 
-### 6. Crear un Pokémon con Validación Fallida (Nombre vacío - Retorna 400)
-POST {{host}}/pokemons
-Content-Type: application/json
+PUT {{host}}/entrenador/{{entrenadorUuid}}/pokemons/{{pokemonUuid}}
 
-{
-  "nombre": "",
-  "tipo": "Planta",
-  "nivel": 10
-}
+### 11. Obtener todos los Pokémon de un Entrenador
+GET {{host}}/entrenador/{{entrenadorUuid}}/pokemons
 
-### 7. Obtener todos los Pokémon por tipo (Case-insensitive)
-GET {{host}}/pokemons/fuego
-
-### 8. Obtener todos los Pokémon por tipo no existente (Retorna lista vacía)
-GET {{host}}/pokemons/fantasma
-
-### 9. Asignar Pokémon a un Entrenador (Reemplazar UUIDs reales tras crearlos)
-# Reemplaza el primer UUID con el del Entrenador creado, y el segundo con el del Pokémon
-@entrenadorId = a76b8893-b6d4-4f01-9b16-e5c94fb2193d
-@pokemonId = 3c988b0a-3c58-45b9-9cf7-b2f5b61b476f
-
-PUT {{host}}/entrenador/{{entrenadorId}}/pokemons/{{pokemonId}}
-
-### 10. Obtener todos los Pokémon de un Entrenador (Reemplazar UUID con el real)
-GET {{host}}/entrenador/{{entrenadorId}}/pokemons
-
-### 11. Obtener Pokémon de un Entrenador inexistente (Retorna 404)
+### 12. Obtener Pokémon de un Entrenador inexistente (Retorna 404)
 GET {{host}}/entrenador/00000000-0000-0000-0000-000000000000/pokemons

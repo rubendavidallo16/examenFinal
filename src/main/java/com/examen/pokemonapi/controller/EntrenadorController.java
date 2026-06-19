@@ -8,12 +8,13 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/entrenador")
@@ -27,9 +28,13 @@ public class EntrenadorController {
     @Operation(summary = "Registrar un entrenador", description = "Registra un nuevo entrenador en la base de datos con contraseña encriptada (BCrypt).")
     public ResponseEntity<LoginResponseDTO> registrar(
             @RequestParam String nombre,
+            @RequestParam(required = false) String apellido,
             @RequestParam String email,
-            @RequestParam String password) {
-        LoginResponseDTO response = entrenadorService.registrarEntrenador(nombre, email, password);
+            @RequestParam String password,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaNacimiento,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaVinculacion,
+            @RequestParam(required = false) String puebloUuid) {
+        LoginResponseDTO response = entrenadorService.registrarEntrenador(nombre, apellido, email, password, fechaNacimiento, fechaVinculacion, puebloUuid);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
@@ -42,7 +47,7 @@ public class EntrenadorController {
 
     @GetMapping("/{uuid}/pokemons")
     @Operation(summary = "Obtener pokémons de un entrenador", description = "Retorna la lista de todos los pokémons asignados al entrenador indicado por su UUID.")
-    public ResponseEntity<List<PokemonResponseDTO>> obtenerPokemons(@PathVariable("uuid") UUID uuid) {
+    public ResponseEntity<List<PokemonResponseDTO>> obtenerPokemons(@PathVariable("uuid") String uuid) {
         List<PokemonResponseDTO> response = entrenadorService.obtenerPokemonsDeEntrenador(uuid);
         return ResponseEntity.ok(response);
     }
@@ -50,8 +55,8 @@ public class EntrenadorController {
     @PutMapping("/{entrenadorUuid}/pokemons/{pokemonUuid}")
     @Operation(summary = "Asignar pokémon a un entrenador", description = "Asigna un pokémon existente al entrenador indicado.")
     public ResponseEntity<PokemonResponseDTO> asignarPokemon(
-            @PathVariable("entrenadorUuid") UUID entrenadorUuid,
-            @PathVariable("pokemonUuid") UUID pokemonUuid) {
+            @PathVariable("entrenadorUuid") String entrenadorUuid,
+            @PathVariable("pokemonUuid") String pokemonUuid) {
         PokemonResponseDTO response = entrenadorService.asignarPokemon(entrenadorUuid, pokemonUuid);
         return ResponseEntity.ok(response);
     }

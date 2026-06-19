@@ -5,16 +5,18 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.UUID;
+import java.time.LocalDate;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class PokemonResponseDTO {
-    private UUID id;
+    private String uuid;
     private String nombre;
-    private String tipo;
-    private Integer nivel;
+    private String descripcion;
+    private TipoPokemonResponseDTO tipoPokemon;
+    private LocalDate fechaDescubrimiento;
+    private Integer generacion;
     private EntrenadorResponseDTO entrenador;
 }

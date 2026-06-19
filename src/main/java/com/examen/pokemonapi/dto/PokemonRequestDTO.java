@@ -2,23 +2,29 @@ package com.examen.pokemonapi.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.UUID;
+import java.time.LocalDate;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class PokemonRequestDTO {
 
     @NotBlank(message = "El nombre del pokémon es obligatorio")
     private String nombre;
 
-    @NotBlank(message = "El tipo del pokémon es obligatorio")
-    private String tipo;
+    private String descripcion;
 
-    private Integer nivel;
+    @NotBlank(message = "El UUID del tipo de pokémon es obligatorio")
+    private String tipoPokemonUuid;
 
-    private UUID entrenadorId;
+    private LocalDate fechaDescubrimiento;
+
+    private Integer generacion;
+
+    private String entrenadorUuid;
 }

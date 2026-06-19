@@ -5,14 +5,18 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.UUID;
+import java.time.LocalDate;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class EntrenadorResponseDTO {
-    private UUID id;
+    private String uuid;
     private String nombre;
+    private String apellido;
     private String email;
+    private LocalDate fechaNacimiento;
+    private LocalDate fechaVinculacion;
+    private PuebloResponseDTO pueblo;
 }
