@@ -1,0 +1,13 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "PokemonApiApplication",
+            "request": "launch",
+            "mainClass": "com.examen.pokemonapi.PokemonApiApplication",
+            "projectName": "pokemon-api",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}
