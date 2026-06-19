@@ -1,186 +1,105 @@
 # Pokémon Backend API (Spring Boot + Supabase)
 
-Este es un proyecto backend completo en **Java con Spring Boot 3.x** y **Spring Data JPA**, diseñado para un examen final de Programación Web. Utiliza **Supabase (PostgreSQL)** como base de datos y expone APIs REST para gestionar entrenadores y pokémons.
+Este es un proyecto backend completo en **Java con Spring Boot 3.x** y **Spring Data JPA**, diseñado para un examen final de Programación Web. Utiliza **Supabase (PostgreSQL)** como base de datos y expone APIs REST para gestionar entrenadores, pueblos, tipos de Pokémon y capturas.
 
 ---
 
 ## 1. Requisitos previos
 
 * **Java 17** o superior instalado.
-* **Maven** (o usa el wrapper de Maven si compilas localmente).
-* Una cuenta y un proyecto creado en **Supabase** (PostgreSQL).
+* **Maven** (o tu IDE configurado con soporte para proyectos Maven).
+* Una cuenta y un proyecto en **Supabase** (PostgreSQL).
 
 ---
 
-## 2. Configuración de Base de Datos (Supabase)
+## 2. Estructura de la Base de Datos (Supabase)
 
-Para conectar el backend con tu base de datos en Supabase, debes configurar las credenciales mediante variables de entorno o crear un archivo `.env` en tu sistema.
+El backend está diseñado para funcionar con el siguiente esquema de base de datos en el esquema `public`:
 
-### Obtener Credenciales de Supabase
-1. Ingresa a tu panel de control de [Supabase](https://supabase.com/).
-2. Ve a **Project Settings** > **Database**.
-3. Baja hasta la sección **Connection string** y selecciona la pestaña **URI** o **JDBC**.
-4. Extrae los siguientes valores:
-   * **Host**: El subdominio de la base de datos (ejemplo: `db.xxxxxx.supabase.co`).
-   * **User**: Generalmente `postgres`.
-   * **Password**: La contraseña que definiste al crear el proyecto en Supabase.
+*   **`pueblo`**:
+    *   `id`: `Long` (Clave Primaria, autoincrementable `bigserial`)
+    *   `nombre`: `String` (`varchar`)
+    *   `uuid`: `String` (`varchar` único, autogenerado para consultas)
+*   **`tipo_pokemon`**:
+    *   `id`: `Long` (Clave Primaria, autoincrementable `bigserial`)
+    *   `descripcion`: `String` (`varchar`)
+    *   `uuid`: `String` (`varchar` único, autogenerado para consultas)
+*   **`entrenador`**:
+    *   `id`: `Long` (Clave Primaria, autoincrementable `bigserial`)
+    *   `nombre`: `String` (`varchar` obligatorio)
+    *   `apellido`: `String` (`varchar` opcional)
+    *   `email`: `String` (`varchar` único e internacional)
+    *   `password`: `String` (contraseña encriptada mediante BCrypt)
+    *   `fecha_nacimiento`: `LocalDate` (`date` opcional)
+    *   `fecha_vinculacion`: `LocalDate` (`date` opcional)
+    *   `pueblo_id`: `Long` (Clave Foránea -> `pueblo.id`)
+    *   `uuid`: `String` (`varchar` único, autogenerado para consultas)
+*   **`pokemon`**:
+    *   `id`: `Long` (Clave Primaria, autoincrementable `bigserial`)
+    *   `nombre`: `String` (`varchar` obligatorio)
+    *   `descripcion`: `String` (`text` opcional)
+    *   `tipo_pokemon`: `Long` (Clave Foránea -> `tipo_pokemon.id`)
+    *   `fecha_descubrimiento`: `LocalDate` (`date` opcional)
+    *   `generacion`: `Integer` (`int8` opcional)
+    *   `uuid`: `String` (`varchar` único, autogenerado para consultas)
+*   **`captura` (Tabla de relación)**:
+    *   `pokemon_id`: `Long` (Clave Primaria, Clave Foránea -> `pokemon.id`)
+    *   `entrenador_id`: `Long` (Clave Foránea -> `entrenador.id`)
 
-### Variables de Entorno requeridas
-Crea las siguientes variables de entorno en tu sistema o configúralas en tu IDE (como IntelliJ o VS Code):
+---
 
-```bash
-SUPABASE_HOST=tu_host_de_supabase
-SUPABASE_USER=postgres
+## 3. Configuración Local del Proyecto
+
+Para conectar el backend con Supabase, la aplicación busca las credenciales en un archivo `.env` en la raíz del proyecto (este archivo está ignorado por Git para que tu contraseña permanezca segura localmente).
+
+Crea un archivo llamado `.env` en la raíz (donde está el `pom.xml`) con los siguientes datos:
+
+```env
+SUPABASE_HOST=aws-1-us-east-2.pooler.supabase.com
+SUPABASE_USER=postgres.dvonoagteumbifasapjs
 SUPABASE_PASSWORD=tu_contraseña_de_supabase
 PORT=8080
 ```
-
-> [!TIP]
-> Tienes un archivo template [.env.example](file:///.env.example) en la raíz del proyecto para usar como referencia.
-
----
-
-## 3. Inicialización de Tablas en Supabase
-
-El archivo `application.properties` está configurado con:
-```properties
-spring.jpa.hibernate.ddl-auto=update
-```
-**Esto significa que no es necesario crear las tablas manualmente**. En cuanto ejecutes la aplicación con éxito y esta se conecte a Supabase por primera vez, Hibernate analizará las entidades JPA (`Entrenador` y `Pokemon`) y **creará automáticamente las tablas** `entrenador` y `pokemon` junto con sus relaciones en Supabase.
 
 ---
 
 ## 4. Ejecución del Proyecto
 
-Para iniciar el servidor localmente, sitúate en la raíz del proyecto y ejecuta el siguiente comando:
+### En Visual Studio Code:
+1. Abre el proyecto en VS Code.
+2. Instala la extensión **"Extension Pack for Java"**.
+3. Abre el archivo [PokemonApiApplication.java](src/main/java/com/examen/pokemonapi/PokemonApiApplication.java).
+4. Haz clic en el botón flotante **Run** (sobre el método `main`).
+   *(La configuración `.vscode/launch.json` incluida cargará el archivo `.env` automáticamente).*
 
+### En la Consola (Maven):
+Asegúrate de exportar las variables de entorno en tu terminal y ejecuta:
 ```bash
 mvn spring-boot:run
 ```
 
-El backend levantará en el puerto `8080` (o el especificado en `PORT`).
-
 ---
 
-## 5. Documentación de API (Swagger UI)
+## 5. Endpoints Disponibles y Pruebas
 
-Una vez que el servidor esté en marcha, puedes acceder a la interfaz interactiva de Swagger UI para probar los endpoints en:
+El archivo [requests.http](requests.http) contiene pruebas HTTP ya preparadas para simular el flujo completo del examen:
 
+1.  **Pueblos**:
+    *   `POST /pueblos?nombre=...`: Registra un pueblo.
+    *   `GET /pueblos`: Retorna todos los pueblos.
+2.  **Tipos de Pokémon**:
+    *   `POST /tipos-pokemon?descripcion=...`: Registra un tipo de pokémon (ej: Fuego).
+    *   `GET /tipos-pokemon`: Retorna todos los tipos.
+3.  **Entrenadores**:
+    *   `POST /entrenador/registro`: Registra un entrenador (acepta `nombre`, `apellido`, `email`, `password`, `fechaNacimiento`, `fechaVinculacion`, `puebloUuid`).
+    *   `POST /entrenador/login`: Inicia sesión validando contra Supabase.
+4.  **Pokémon**:
+    *   `POST /pokemons`: Crea un pokémon (recibe JSON con `nombre`, `descripcion`, `tipoPokemonUuid`, `fechaDescubrimiento`, `generacion`, `entrenadorUuid`).
+    *   `GET /pokemons/{tipo}`: Obtiene los pokémon filtrados por la descripción del tipo (case-insensitive).
+5.  **Captura y Relación**:
+    *   `PUT /entrenador/{entrenadorUuid}/pokemons/{pokemonUuid}`: Asigna un pokémon existente al entrenador.
+    *   `GET /entrenador/{uuid}/pokemons`: Obtiene los pokémons de un entrenador.
+
+### Documentación Visual (Swagger UI)
+Una vez encendido el proyecto, abre tu navegador en:
 👉 [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
-
----
-
-## 6. Endpoints Disponibles
-
-### POST `/entrenador/registro`
-* **Descripción**: Registra un nuevo entrenador con contraseña encriptada (BCrypt).
-* **Parámetros de Query**: `nombre`, `email`, `password`
-* **Response (201 Created)**:
-  ```json
-  {
-    "id": "a76b8893-b6d4-4f01-9b16-e5c94fb2193d",
-    "nombre": "Ash Ketchum",
-    "email": "ash.ketchum@kanto.com"
-  }
-  ```
-
-### POST `/entrenador/login`
-* **Descripción**: Inicia sesión validando credenciales contra Supabase.
-* **Body (JSON)**:
-  ```json
-  {
-    "email": "ash.ketchum@kanto.com",
-    "password": "pika123"
-  }
-  ```
-* **Response (200 OK)**:
-  ```json
-  {
-    "id": "a76b8893-b6d4-4f01-9b16-e5c94fb2193d",
-    "nombre": "Ash Ketchum",
-    "email": "ash.ketchum@kanto.com"
-  }
-  ```
-* **Response (401 Unauthorized)**:
-  ```json
-  {
-    "timestamp": "2026-06-19T10:45:00",
-    "status": 401,
-    "error": "Unauthorized",
-    "mensaje": "Credenciales incorrectas",
-    "path": "/entrenador/login"
-  }
-  ```
-
-### POST `/pokemons`
-* **Descripción**: Registra un nuevo Pokémon.
-* **Body (JSON)**:
-  ```json
-  {
-    "nombre": "Charmander",
-    "tipo": "Fuego",
-    "nivel": 5,
-    "entrenadorId": null
-  }
-  ```
-* **Response (201 Created)**:
-  ```json
-  {
-    "id": "3c988b0a-3c58-45b9-9cf7-b2f5b61b476f",
-    "nombre": "Charmander",
-    "tipo": "Fuego",
-    "nivel": 5,
-    "entrenador": null
-  }
-  ```
-
-### GET `/pokemons/{tipo}`
-* **Descripción**: Retorna los Pokémon filtrados por su tipo (case-insensitive).
-* **Response (200 OK)**:
-  ```json
-  [
-    {
-      "id": "3c988b0a-3c58-45b9-9cf7-b2f5b61b476f",
-      "nombre": "Charmander",
-      "tipo": "Fuego",
-      "nivel": 5,
-      "entrenador": null
-    }
-  ]
-  ```
-
-### PUT `/entrenador/{entrenadorUuid}/pokemons/{pokemonUuid}`
-* **Descripción**: Asigna un Pokémon existente a un entrenador.
-* **Response (200 OK)**:
-  ```json
-  {
-    "id": "3c988b0a-3c58-45b9-9cf7-b2f5b61b476f",
-    "nombre": "Charmander",
-    "tipo": "Fuego",
-    "nivel": 5,
-    "entrenador": {
-      "id": "a76b8893-b6d4-4f01-9b16-e5c94fb2193d",
-      "nombre": "Ash Ketchum",
-      "email": "ash.ketchum@kanto.com"
-    }
-  }
-  ```
-
-### GET `/entrenador/{uuid}/pokemons`
-* **Descripción**: Obtiene los Pokémon asignados a un entrenador por su UUID.
-* **Response (200 OK)**:
-  ```json
-  [
-    {
-      "id": "3c988b0a-3c58-45b9-9cf7-b2f5b61b476f",
-      "nombre": "Charmander",
-      "tipo": "Fuego",
-      "nivel": 5,
-      "entrenador": {
-        "id": "a76b8893-b6d4-4f01-9b16-e5c94fb2193d",
-        "nombre": "Ash Ketchum",
-        "email": "ash.ketchum@kanto.com"
-      }
-    }
-  ]
-  ```
